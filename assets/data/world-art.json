@@ -1,0 +1,13 @@
+{
+  "image": "assets/forest.webp",
+  "width": 2400,
+  "height": 2400,
+  "singleContinuousWorld": true,
+  "styleReference": "assets/home-map.webp (original user-approved Home style plate; reference only)",
+  "generatedSource": "generated_images/exec-5c3c920c-00b6-430a-a6ca-5001d82f7618.png",
+  "palette": "yellow/olive grass, pale golden dirt, warm gray rocks, thick charcoal outlines",
+  "regions": 4,
+  "homeOverlayRemoved": true,
+  "navigationChanged": true,
+  "navigationNote": "Original routes and obstacles preserved; two small walkable strips align the new eastern dirt-road bend"
+}

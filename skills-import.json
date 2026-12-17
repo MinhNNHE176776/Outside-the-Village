@@ -1,0 +1,23 @@
+{
+  "claude-code-game-studios": {
+    "url": "https://github.com/donchitos/claude-code-game-studios",
+    "path": "/workspace/toolkits/claude-code-game-studios",
+    "commit": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a"
+  },
+  "skill-router": {
+    "url": "https://github.com/duckop102/skill-router",
+    "path": "/workspace/toolkits/skill-router",
+    "commit": "ba78502601dfdeb14a1e51f53808f8e44c05d9fb"
+  },
+  "compatibility": {
+    "host": "Codex",
+    "installation": "Two native Codex project skills; original Claude skills kept separately as references",
+    "claudeHooks": "Not installed or executed; Claude Code hooks/statusLine are not Codex hooks",
+    "nativeSkills": [
+      "game-studio",
+      "skill-router"
+    ],
+    "nativePath": "/workspace/homestead-demo/.agents/skills",
+    "upstreamReferenceSkillCount": 78
+  }
+}

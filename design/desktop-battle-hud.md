@@ -1,0 +1,7 @@
+# Desktop battle HUD
+
+Make active expeditions fill the browser viewport. Hide the app sidebar/topbar/footer only while battling, and overlay controls, resource counters, party HP, menu features, loot and every party member's two active skills plus passive directly on the game canvas. Keep skills readable at desktop sizes and inside the viewport without scrolling. Add a browser fullscreen toggle as an optional user action.
+
+Remove the minimap, room progression strip, room-count badge, next-room button, E shortcut and mobile movement pad from active battle. Players move through open gates using WASD/arrows or click-to-walk; the dungeon sequence/gates, loot and integer combat remain unchanged. Feature buttons provide team inspection and loot/help panels; Home/Recruitment offer a retreat preserving collected rewards. Panels pause combat and resume when closed. Returning from a run restores the normal Home UI.
+
+Acceptance: canvas at (0,0) fills 100% viewport at 1440x900 and 1920x1080; six skill buttons and three passive labels visible when in a full party; no minimap/progression/advance/mobile pad elements; no vertical scroll; pointer and hotkey skills still work; pause/modal features freeze/resume correctly; manual crossing still enters the next room; Home and recruitment can be reached via confirmed retreat. Deploy at existing Site origin so saves remain intact. Human playtest pending.

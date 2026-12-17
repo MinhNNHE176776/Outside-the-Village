@@ -1,0 +1,17 @@
+{
+  "style": "Original tiny/chibi village buildings; thick outlines, warm timber, cream stone, orange/teal rooftops, oblique camera",
+  "buildings": [
+    "hall",
+    "kitchen",
+    "forge",
+    "guard",
+    "store",
+    "lodge"
+  ],
+  "sources": {
+    "buildingSheet": "generated_images/exec-ab8ec934-d737-413d-bb8c-27454c286d79.png",
+    "terrain": "generated_images/exec-74f94a64-e869-45f1-b970-b0839cf58c44.png"
+  },
+  "generatedInConversation": true,
+  "reference": "User settlement screenshot; original reconstruction, not extracted game assets"
+}

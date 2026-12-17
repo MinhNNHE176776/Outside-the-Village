@@ -1,0 +1,56 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "fullscreenCanvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 900
+    },
+    "allSixSkillsVisible": true,
+    "passives": 3,
+    "removedPanels": true,
+    "menuPause": true,
+    "manualGateCrossing": true,
+    "returnToSummon": true
+  },
+  {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "fullscreenCanvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080
+    },
+    "allSixSkillsVisible": true,
+    "passives": 3,
+    "removedPanels": true,
+    "menuPause": true,
+    "manualGateCrossing": true,
+    "returnToSummon": true
+  },
+  {
+    "viewport": {
+      "width": 1000,
+      "height": 800
+    },
+    "fullscreenCanvas": {
+      "x": 0,
+      "y": 0,
+      "width": 1000,
+      "height": 800
+    },
+    "allSixSkillsVisible": true,
+    "passives": 3,
+    "removedPanels": true,
+    "menuPause": true,
+    "manualGateCrossing": true,
+    "returnToSummon": true
+  }
+]

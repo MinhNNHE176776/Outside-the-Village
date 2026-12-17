@@ -1,0 +1,46 @@
+{
+  "footprints": [
+    {
+      "id": "hall",
+      "blocked": true
+    },
+    {
+      "id": "kitchen",
+      "blocked": true
+    },
+    {
+      "id": "forge",
+      "blocked": true
+    },
+    {
+      "id": "guard",
+      "blocked": true
+    },
+    {
+      "id": "store",
+      "blocked": true
+    },
+    {
+      "id": "lodge",
+      "blocked": true
+    }
+  ],
+  "defaultProfile": {
+    "samples": 135,
+    "mean": 0.9444444445824182,
+    "p95": 1.4000000022351742,
+    "max": 59.69999999925494
+  },
+  "newResident": "archers-2",
+  "allResidents": {
+    "count": 33,
+    "profile": {
+      "samples": 197,
+      "mean": 0.2873096447343451,
+      "p95": 0.5,
+      "max": 17.099999997764826
+    }
+  },
+  "offlineAuxiliaryRequests": [],
+  "browserErrors": []
+}

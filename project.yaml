@@ -1,0 +1,19 @@
+project:
+  name: Outside Village
+  goal: Playable desktop prototype
+engine:
+  name: Web
+  code_root: .
+  test_root: .
+modes:
+  rigor: minimal
+  automation: autonomous
+  automation_always_ask: [scope_changes, file_deletions, schema_changes]
+  workflow: minimal
+  review_mode: solo
+  qa:
+    level: minimal
+commands:
+  test: npm test
+  smoke: node --check game.js
+  build: python build_offline.py

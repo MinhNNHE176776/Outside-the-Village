@@ -1,0 +1,31 @@
+{
+  "defaultProfile": {
+    "samples": 52,
+    "mean": 1.1019230770090451,
+    "p95": 4,
+    "max": 37.899999998509884
+  },
+  "observedSocialTransitions": 0,
+  "movingResidents": [
+    "hero",
+    "witchers-1",
+    "archers-1",
+    "goblins-1",
+    "miners-2",
+    "witchers-3"
+  ],
+  "allResidentsProfile": {
+    "samples": 107,
+    "mean": 0.384112149477005,
+    "p95": 1,
+    "max": 13.699999999254942
+  },
+  "fire": 14,
+  "ice": 10,
+  "earth": 14,
+  "wind": 14,
+  "lightning": 22,
+  "shadow": 14,
+  "water": 9,
+  "nature": 11
+}

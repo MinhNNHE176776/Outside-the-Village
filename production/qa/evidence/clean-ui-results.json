@@ -1,0 +1,47 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "homeFullscreen": true,
+    "quietDefaultHome": true,
+    "onDemandMap": true,
+    "stationAssignmentCollect": true,
+    "battleClean": true,
+    "hpInsideOwnSkillCards": true,
+    "hpDamageHealingUpdate": true,
+    "panelPauseResume": true,
+    "illustratedDock": true
+  },
+  {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "homeFullscreen": true,
+    "quietDefaultHome": true,
+    "onDemandMap": true,
+    "stationAssignmentCollect": true,
+    "battleClean": true,
+    "hpInsideOwnSkillCards": true,
+    "hpDamageHealingUpdate": true,
+    "panelPauseResume": true,
+    "illustratedDock": true
+  },
+  {
+    "viewport": {
+      "width": 1000,
+      "height": 800
+    },
+    "homeFullscreen": true,
+    "quietDefaultHome": true,
+    "onDemandMap": true,
+    "stationAssignmentCollect": true,
+    "battleClean": true,
+    "hpInsideOwnSkillCards": true,
+    "hpDamageHealingUpdate": true,
+    "panelPauseResume": true,
+    "illustratedDock": true
+  }
+]

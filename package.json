@@ -1,0 +1,14 @@
+{
+  "name": "la-phong-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo desktop: quản lý đồng đội ở nhà và đi ải",
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node test-demo.cjs && node test-camp-vfx.cjs && node test-home-control.cjs && node test-world-map.cjs",
+    "build": "python build_offline.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0"
+  }
+}

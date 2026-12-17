@@ -1,0 +1,54 @@
+{
+  "rounding": {
+    "healed": 13,
+    "damage": 12,
+    "hp": 350,
+    "enemyHp": 9988,
+    "floats": [
+      "26",
+      "25",
+      "32",
+      "+13",
+      "12"
+    ],
+    "regenerated": 2
+  },
+  "victory": {
+    "visited": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "specialRooms": {
+      "4": true,
+      "5": true,
+      "6": true
+    },
+    "loot": {
+      "gold": 291,
+      "gems": 14,
+      "wood": 8,
+      "ore": 5,
+      "food": 6
+    },
+    "seconds": 75.25799999999776
+  },
+  "defeat": {
+    "room": 3,
+    "loot": {
+      "gold": 70,
+      "gems": 0,
+      "wood": 4,
+      "ore": 0,
+      "food": 2
+    },
+    "seconds": 60.45099999999515
+  },
+  "retreat": {
+    "retainedGold": 828,
+    "pausedDropsFrozen": true
+  }
+}
