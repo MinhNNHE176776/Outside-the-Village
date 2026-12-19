@@ -132,3 +132,13 @@ Kiểm tra bổ sung: `node test-illustrated-icons.cjs` kiểm tra bản HTML t�
 ## Phạm vi mã nguồn
 
 Repo chứa toàn bộ mã nguồn và asset đang dùng trong game, bản HTML offline, test và hướng dẫn Codex đã chuyển đổi. Các liên kết thư mục riêng của workspace, gói ZIP tải xuống và kho sprite thử nghiệm ngoài game không được đưa vào repo. Asset runtime đã có sẵn; `prepare_assets.py` là script tham khảo cho pipeline xuất sprite ban đầu. Các nguồn toolkit gốc và revision được ghi trong `skills-import.json`.
+
+## Sinh tồn dị giới & phong cách gothic vẽ tay (2D Hand-Drawn Dark Whimsical)
+
+Phiên bản mở rộng chuyển toàn bộ thế giới, công trình, nhân vật, icon và giao diện sang tông **2D hand-drawn cartoon dark whimsical / gothic** (nét mực sketchy, gạch bóng crosshatching, chất giấy cũ và bảng màu trầm kiểu *Don't Starve Together*), kết hợp vòng chơi sinh tồn mở rộng địa bàn:
+
+- **Đống lửa trại & chu kỳ Ngày / Hoàng hôn / Đêm:** Đồng hồ mặt trời xoay theo chu kỳ (`120s/ngày` trong `assets/data/camp-vfx.json`). Khi hoàng hôn và ban đêm buông xuống, bóng tối bao phủ bản đồ và chỉ được chiếu sáng quanh **Đống lửa trại** (`assets/campfire.webp`), bếp/lò rèn, đèn lồng nhân vật và các **Tiền đồn** (`assets/outpost.webp`) đã giải phóng.
+- **Ba chỉ số sinh tồn:** **Lửa trại** (tiếp `2 gỗ`), **No bụng** (chia `2 thức ăn`) và **Tinh thần** (tự hồi cạnh lửa ban ngày, giảm khi trời tối hoặc thiếu lửa/thức ăn; dưới 40% xuất hiện viền bóng tối). Sinh tồn không tự động tiêu thụ kho đồ khi người chơi đứng yên.
+- **Sương mù dị giới & Mở rộng 4 vùng đất:** Khởi đầu tại **Trại Tàn Tro**; ba vùng **Rừng Sương Xám**, **Đầm Suối Đen** và **Phế Tích Cổ Đen** bị che phủ bởi sương mù và khóa đường đi. Hạ Thủ lĩnh từng ải để xua sương mù, dựng tiền đồn sáng đèn, giải cứu người lạc đường gia nhập trại, mở khóa điểm nhặt tài nguyên hàng ngày (`forage`) và nhận **cống nạp mỗi ngày** khi nhấn **Qua đêm**.
+- **Pipeline art tái lập được:** `production/art/original-backup/` lưu bản gốc; chạy `python3 restyle_dst.py` để tái tạo toàn bộ asset theo phong cách gothic/ink và trích xuất `campfire.webp` / `outpost.webp`. Kiểm tra mới: `node test-survival-expansion.cjs`.
+

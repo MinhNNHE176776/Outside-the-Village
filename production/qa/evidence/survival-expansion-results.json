@@ -1,0 +1,14 @@
+{
+  "dayPhaseStart": "Ban ngày",
+  "nightPhaseReached": "Ban đêm",
+  "stokeWoodCost": 2,
+  "feedFoodCost": 2,
+  "liberatedRegion": "Rừng Sương Xám",
+  "rescuedCount": 1,
+  "foragedNode": "wind-wood",
+  "tributeVerified": {
+    "wood": 2,
+    "food": 1
+  },
+  "browserErrors": []
+}

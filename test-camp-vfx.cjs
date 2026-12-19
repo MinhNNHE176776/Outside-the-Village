@@ -9,7 +9,7 @@ async function open(browser,team=null,all=false){const context=await browser.new
 const camp=p=>p.evaluate(()=>window.__demo.camp());
 const effects=p=>p.evaluate(()=>window.__demo.effects());
 const game=p=>p.evaluate(()=>window.__demo.snapshot());
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:ui.chromePath(),args:['--no-sandbox']});try{
  let {context,page,errors}=await open(browser);await page.waitForTimeout(1300);results.defaultProfile=(await camp(page)).profile;await page.click('#homeRelease');await page.clock.install();const before=await camp(page);const inventory=(await game(page)).state.res;
  const moved=new Set();for(let i=0;i<30;i++){await page.clock.runFor(1000);const s=await camp(page);for(const a of s.agents){const old=before.agents.find(b=>b.id===a.id);if(old&&Math.hypot(a.x-old.x,a.y-old.y)>55)moved.add(a.id);}assert(await page.evaluate(()=>window.__demo.camp().agents.every(a=>window.__demo.homeWalkable(a.x,a.y))),'NPC must remain outside structures');}
  const after=await camp(page);assert(moved.size>=4,'Most residents should actually walk across camp');assert(after.transitions.some(t=>t.to==='working'));assert(after.transitions.some(t=>t.to==='resting'));results.observedSocialTransitions=after.transitions.filter(t=>t.to==='chatting').length;assert.deepEqual((await game(page)).state.res,inventory,'Cosmetic AI must not grant/spend inventory');results.movingResidents=[...moved];

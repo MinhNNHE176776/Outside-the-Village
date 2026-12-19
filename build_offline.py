@@ -10,9 +10,9 @@ catalog=json.loads((ROOT/'catalog.js').read_text().split('=',1)[1].strip().rstri
 for c in catalog:c['asset']=data(c['asset'])
 css=(ROOT/'style.css').read_text().replace('assets/forest.webp',data('assets/forest.webp')).replace('assets/ui-icons.webp',data('assets/ui-icons.webp'))
 js=(ROOT/'game.js').read_text()
-for name in ['hero','forest','dungeon-room','ui-icons']:
+for name in ['hero','forest','dungeon-room','ui-icons','campfire','outpost','lair']:
     js=js.replace("'assets/"+name+".webp'",json.dumps(data('assets/'+name+'.webp')))
-js=js.replace("'assets/building-'+id+'.webp'",'window.EMBEDDED_BUILDINGS[id]')
+js=re.sub(r"'assets/building-'\s*\+\s*id\s*\+\s*'\.webp'",'window.EMBEDDED_BUILDINGS[id]',js)
 buildings={n:data('assets/building-'+n+'.webp') for n in ['kitchen','forge','guard','hall','store','lodge']}
 html=(ROOT/'index.html').read_text()
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
@@ -21,7 +21,7 @@ inline=inline.replace('</script','<\\/script')
 html=re.sub(r'<script src="(?:catalog|ambience-config|world-map|camp-vfx|dungeon|game)\.js"></script>', '', html)
 html=html.replace('</body>','<script>'+inline+'</script></body>')
 (ROOT/'la-phong-offline.html').write_text(html)
-files=['index.html','style.css','game.js','camp-vfx.js','world-map.js','dungeon.js','ambience-config.js','catalog.js','server.cjs','package.json','README.md','build_offline.py','test-demo.cjs','test-camp-vfx.cjs','test-home-control.cjs','test-world-map.cjs','test-village.cjs','test-dungeon.cjs','test-battle-hud.cjs','test-ui.cjs','test-clean-ui.cjs','test-illustrated-icons.cjs','la-phong-offline.html']
+files=['index.html','style.css','game.js','camp-vfx.js','world-map.js','dungeon.js','ambience-config.js','catalog.js','server.cjs','package.json','README.md','build_offline.py','restyle_dst.py','test-demo.cjs','test-camp-vfx.cjs','test-home-control.cjs','test-world-map.cjs','test-village.cjs','test-dungeon.cjs','test-battle-hud.cjs','test-ui.cjs','test-clean-ui.cjs','test-illustrated-icons.cjs','test-survival-expansion.cjs','la-phong-offline.html']
 with zipfile.ZipFile(ROOT/'la-phong-demo.zip','w',zipfile.ZIP_DEFLATED) as z:
     for file in files:
         z.write(ROOT/file,'la-phong-demo/'+file)

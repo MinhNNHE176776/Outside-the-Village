@@ -3,7 +3,7 @@ const{chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const ROOT=__dirname;
-(async()=>{const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:ui.chromePath(),args:['--no-sandbox']});try{
  const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:3000');await page.waitForFunction(()=>window.__demo?.camp);await page.clock.install();
  const camp=()=>page.evaluate(()=>window.__demo.camp());const actor=async id=>(await camp()).agents.find(a=>a.id===id);
  assert.equal((await camp()).controlled,'hero');const start=await actor('hero');await page.keyboard.press('Control+a');await page.evaluate(()=>window.getSelection()?.removeAllRanges());await page.clock.runFor(1000);const idle=await actor('hero');assert.deepEqual([idle.x,idle.y],[start.x,start.y]);
