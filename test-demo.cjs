@@ -11,7 +11,7 @@ async function open(browser,viewport={width:1440,height:1020}){
 }
 const snap=page=>page.evaluate(()=>window.__demo.snapshot());
 (async()=>{
- const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,executablePath:ui.chromePath(),args:['--no-sandbox']});
  try{
   const {context,page}=await open(browser);
   assert.equal(await page.evaluate(()=>window.__demo.catalog.length),32);

@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#213f32"><title>Outside Village — Một mái nhà, một biệt đội</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232b5441'/%3E%3Cpath d='M17 40Q10 16 45 12Q55 46 23 48L43 22' fill='%23e8b260' stroke='%23fae4b5' stroke-width='3'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141112"><title>Trại Tàn Tro — Sinh tồn nơi dị giới</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1612'/%3E%3Cpath d='M32 10Q48 26 42 46Q32 54 22 46Q16 26 32 10Z' fill='%23d8833b' stroke='%23f2d79c' stroke-width='3'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head>
 <body>
 <aside class="sidebar">
- <a class="brand" href="#home" aria-label="Outside Village — về trại"><span class="brand-mark"><span class="game-icon" data-icon="home" style="background-position:0% 20%" aria-hidden="true"></span></span><span>Outside Village<small>CHUYỆN NHỮNG NGƯỜI ĐỒNG HÀNH</small></span></a>
- <div class="camp-label"><span class="live-dot"></span> OUTSIDE VILLAGE <span class="level-badge">LV.1</span></div>
+ <a class="brand" href="#home" aria-label="Trại Tàn Tro — về lửa trại"><span class="brand-mark"><span class="game-icon" data-icon="home" style="background-position:0% 20%" aria-hidden="true"></span></span><span>Trại Tàn Tro<small>NHỮNG NGƯỜI LẠC NƠI DỊ GIỚI</small></span></a>
+ <div class="camp-label"><span class="live-dot"></span> TRẠI TÀN TRO <span class="level-badge">NGÀY 1</span></div>
  <nav id="navigation" aria-label="Điều hướng chính"></nav>
- <div class="sidebar-story"><span class="little-leaf">✧</span><p>Nhà là nơi<br><em>cuộc phiêu lưu bắt đầu.</em></p><div class="story-line"></div><small>Góp một đôi tay ở nhà.<br>Thêm một người bạn đường.</small></div>
- <button class="sidebar-help" id="helpButton"><span class="game-icon" data-icon="help" style="background-position:60% 20%" aria-hidden="true"></span> Cách chơi</button>
- <div class="save-note"><span class="live-dot"></span> Tiến trình được lưu tự động</div>
+ <div class="sidebar-story"><span class="little-leaf">✦</span><p>Giữ lấy ngọn lửa<br><em>qua đêm dị giới.</em></p><div class="story-line"></div><small>Tìm thêm người lạc đường.<br>Mở rộng từng vùng đất tối.</small></div>
+ <button class="sidebar-help" id="helpButton"><span class="game-icon" data-icon="help" style="background-position:60% 20%" aria-hidden="true"></span> Sinh tồn</button>
+ <div class="save-note"><span class="live-dot"></span> Tiến trình tự lưu tại chỗ</div>
 </aside>
 <div class="shell">
- <header class="topbar"><div class="day-label"><span id="dayIcon"></span><span id="dayLabel">Ngày 1</span><span class="top-dot">·</span><span class="season">Mùa lá non</span></div><div class="resources" id="resources"></div><button id="restButton" class="day-button" title="Nghỉ một ngày: 20 vàng, hoàn thành một lượt sản xuất">Nghỉ một ngày <span>↗</span></button></header>
+ <header class="topbar"><div class="day-label"><span id="dayIcon"></span><span id="dayLabel">Ngày 1</span><span class="top-dot">·</span><span class="season">Dị giới sương mù</span></div><div class="resources" id="resources"></div><button id="quickDeployButton" class="day-button quick-deploy-btn" data-action="quick-deploy" title="Tự động chọn 2 chiến binh mạnh nhất theo cấp độ & độ hiếm rồi ra bản đồ ngay">Ra trận nhanh <span>⚔</span></button></header>
  <main id="main"></main>
- <footer class="app-footer"><span>Outside Village <b>•</b> Bản chơi thử</span><span>Một mái nhà. Cả một biệt đội.</span></footer>
+ <footer class="app-footer"><span>Trại Tàn Tro <b>•</b> Dị giới sinh tồn</span><span>Giữ lửa trại. Tìm bạn đường. Mở rộng biên thùy.</span></footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div><div id="modalRoot"></div>
 <script src="catalog.js"></script><script src="ambience-config.js"></script><script src="world-map.js"></script><script src="camp-vfx.js"></script><script src="dungeon.js"></script><script src="game.js"></script>
