@@ -287,8 +287,8 @@ const OUT_DIR = '/home/antigravity/MinhNNHE176776/Outside-the-Village/production
   const roadHumans = window.__demo.world().monsters.filter(m => byId[m.id]?.faction !== 'monster');
   return { ownedMonsters, rescuedMonsters, roadHumans, humanCount: cat.filter(c => c.faction === 'human').length, monsterCount: cat.filter(c => c.faction === 'monster').length };
  });
- assert.strictEqual(factionCheck.humanCount, 22, 'Must have 22 recruitable human survivors');
- assert.strictEqual(factionCheck.monsterCount, 10, 'Must have 10 monster/demon enemy assets');
+ assert.strictEqual(factionCheck.humanCount, 52, 'Must have 52 recruitable human survivors');
+ assert.strictEqual(factionCheck.monsterCount, 34, 'Must have 34 monster/demon enemy assets');
  assert.strictEqual(factionCheck.ownedMonsters.length, 0, 'Zero monster assets allowed in player roster');
  assert.strictEqual(factionCheck.rescuedMonsters.length, 0, 'Zero monster assets allowed in rescued survivors');
  assert.strictEqual(factionCheck.roadHumans.length, 0, 'All road monsters must belong to monster faction');
@@ -305,7 +305,7 @@ const OUT_DIR = '/home/antigravity/MinhNNHE176776/Outside-the-Village/production
  await page.click('[data-action="close-modal"]');
  await page.waitForTimeout(200);
 
- // Check Nhân sự page lists An + 22 human survivors (23 cards), no Qua đêm button, An optional in team, and Ra trận nhanh button!
+ // Check Nhân sự page lists An + 52 human survivors (53 cards), no Qua đêm button, An optional in team, and Ra trận nhanh button!
  await page.click('#navigation [data-page="roster"]');
  await page.waitForSelector('[data-action="filter"][data-filter="all"]', { timeout: 4000 });
  await page.click('[data-action="filter"][data-filter="all"]');
@@ -318,9 +318,17 @@ const OUT_DIR = '/home/antigravity/MinhNNHE176776/Outside-the-Village/production
   hasXpBar: !!document.querySelector('.character-detail .detail-xp'),
   hasRestBtn: !!document.querySelector('#restButton'),
   hasQuickDeployBtn: !!document.querySelector('#quickDeployButton'),
-  hasHeroTeamToggle: !!document.querySelector('.character-detail [data-action="team"][data-id="hero"]')
+  hasHeroTeamToggle: !!document.querySelector('.character-detail [data-action="team"][data-id="hero"]'),
+  hasNewHeroes: [
+   'knights-1', 'knights-2', 'knights-3', 'spearmen-1', 'greatswords-1', 'brigands-1',
+   'ranger-1', 'assassin-1', 'barbarian-1', 'archmage-1', 'armorknight-1', 'monk-1',
+   'oldwarrior-1', 'king-1', 'defender-1', 'sergeant-1', 'spartan-1', 'mayan-1',
+   'pirate-1', 'thief-1', 'medieval-1', 'fantasywar-1', 'fallenangel-1', 'darkelf-1',
+   'elfarcher-1', 'magegirl-1', 'gnome-1', 'priest-1', 'paladin-1', 'villager-1'
+  ].every(id => !!document.querySelector(`.character-card[data-id="${id}"]`))
  }));
- assert.strictEqual(rosterCheck.cards, 23, `Nhân sự must show An + 22 human survivors (23 cards), got ${rosterCheck.cards}`);
+ assert.strictEqual(rosterCheck.cards, 53, `Nhân sự must show An + 52 human survivors (53 cards), got ${rosterCheck.cards}`);
+ assert.strictEqual(rosterCheck.hasNewHeroes, true, 'All 30 new CraftPix-inspired heroes must appear in Nhân sự');
  assert(rosterCheck.detailTitle.includes('An') && rosterCheck.hasXpBar, 'Clicking An in party banner must show An level & XP bar');
  assert.strictEqual(rosterCheck.hasRestBtn, false, 'Qua đêm (#restButton) must be removed');
  assert.strictEqual(rosterCheck.hasQuickDeployBtn, true, 'Ra trận nhanh (#quickDeployButton) must be present');
