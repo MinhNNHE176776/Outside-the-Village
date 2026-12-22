@@ -894,6 +894,7 @@ const WorldMap = (() => {
    for (const e of targets) {
     hitTotal += damageWildTarget(e, effAtk * s.power, element, a);
     applyWildStatus(e, s, a);
+    if ((s.knockback || s.freeze) && !e.isLair) CombatVFX.launch(e, 0.78, e.x >= nx ? 1 : -1);
    }
    if (s.knockback) pushWildMonsters(nx, ny, s.knockback, 140);
    if (s.drainRatio && hitTotal > 0) healSquad(a, hitTotal * s.drainRatio);
@@ -914,7 +915,10 @@ const WorldMap = (() => {
    const rad = s.radius || 165;
    const targets = aliveTargets().filter(e => Math.hypot(e.x - aim.x, e.y - aim.y) < rad + (e.isLair ? 35 : 0));
    for (const e of targets) {
-    if (!e.isLair) beams.push({ kind: 'snare', x1: e.x, y1: e.y - 14, x2: aim.x, y2: aim.y - 14, color, life: 0.45, max: 0.45 });
+    if (!e.isLair) {
+     beams.push({ kind: 'snare', x1: e.x, y1: e.y - 14, x2: aim.x, y2: aim.y - 14, color, life: 0.45, max: 0.45 });
+     CombatVFX.launch(e, 1.05, e.x >= aim.x ? 1 : -1);
+    }
     hitTotal += damageWildTarget(e, effAtk * s.power, element, a);
     applyWildStatus(e, s, a);
    }
@@ -1006,8 +1010,10 @@ const WorldMap = (() => {
      for (const e of hits) {
       dealt += damageWildTarget(e, cAtk * h.skill.power, h.element, h.caster);
       applyWildStatus(e, h.skill, h.caster);
+      if (h.skill.freeze && !e.isLair) CombatVFX.launch(e, 0.56, e.x >= h.x ? 1 : -1);
      }
      if (h.skill.drainRatio && dealt > 0) healSquad(h.caster, dealt * h.skill.drainRatio);
+     CombatVFX.dustBurst(h.x, h.y, 4, 70);
      addRing(h.x, h.y, h.color, h.radius, 0.28);
     }
     if (h.life > 0) next.push(h);
@@ -1047,13 +1053,19 @@ const WorldMap = (() => {
     if (h.life > 0) next.push(h);
    } else if (h.kind === 'meteor') {
     if (h.life <= 0) {
-     CombatVFX.shake(4);
+     const isRanged = h.caster && h.caster.basicRange > 120;
+     if (isRanged) {
+      CombatVFX.fireBlast(h.x, h.y, h.radius);
+      beams.push({ kind: 'meteorHit', x1: h.x - 45, y1: h.y - 260, x2: h.x, y2: h.y, color: h.color, life: 0.32, max: 0.32 });
+     } else {
+      CombatVFX.groundSlam(h.x, h.y, h.element, h.radius, { heavy: true });
+     }
      addRing(h.x, h.y, h.color, h.radius, 0.75);
-     beams.push({ kind: 'meteorHit', x1: h.x - 45, y1: h.y - 260, x2: h.x, y2: h.y, color: h.color, life: 0.32, max: 0.32 });
      const hits = aliveTargets().filter(e => Math.hypot(e.x - h.x, e.y - h.y) < h.radius + (e.isLair ? 40 : 0));
      for (const e of hits) {
       damageWildTarget(e, cAtk * h.skill.power, h.element, h.caster);
       applyWildStatus(e, h.skill, h.caster);
+      if (!e.isLair) CombatVFX.launch(e, 1.25, e.x >= h.x ? 1 : -1);
      }
      if (h.skill.partyShieldRatio) {
       squad.filter(p => p.hp > 0).forEach(p => { p.shield = Math.round(p.shield + p.maxHp * h.skill.partyShieldRatio); p.shieldTime = Math.max(p.shieldTime, 9); });
@@ -1071,10 +1083,12 @@ const WorldMap = (() => {
      const sy = pick ? pick.y : h.y + Math.sin(h.remaining * 2.1) * 45;
      beams.push({ kind: 'barrage', x1: sx + (h.remaining % 2 ? 22 : -22), y1: sy - 190, x2: sx, y2: sy - 10, color: h.color, life: 0.28, max: 0.28 });
      addRing(sx, sy, h.color, h.radius, 0.36);
+     CombatVFX.dustBurst(sx, sy, 5, 78);
      const hits = aliveTargets().filter(e => Math.hypot(e.x - sx, e.y - sy) < h.radius + (e.isLair ? 35 : 0));
      for (const e of hits) {
       damageWildTarget(e, cAtk * h.skill.power, h.element, h.caster);
       applyWildStatus(e, h.skill, h.caster);
+      if (!e.isLair) CombatVFX.launch(e, 0.52, e.x >= sx ? 1 : -1);
      }
      if (h.skill.healParty) squad.forEach(p => healSquad(p, p.maxHp * h.skill.healParty));
     }
@@ -1301,8 +1315,12 @@ const WorldMap = (() => {
     if (m.warning <= 0) {
      const rad = m.boss ? 145 : 115;
      const multSlam = m.boss ? 1.75 : 1.45;
+     CombatVFX.groundSlam(m.x, m.y, m.c?.element || 'earth', rad, { heavy: m.boss });
      addRing(m.x, m.y, '#c96245', rad, 0.55);
-     squad.filter(a => a.hp > 0 && Math.hypot(a.x - m.x, a.y - m.y) < rad).forEach(a => hurtSquad(a, m.atk * multSlam, m));
+     squad.filter(a => a.hp > 0 && Math.hypot(a.x - m.x, a.y - m.y) < rad).forEach(a => {
+      hurtSquad(a, m.atk * multSlam, m);
+      CombatVFX.launch(a, m.boss ? 1.05 : 0.78, a.x >= m.x ? 1 : -1);
+     });
     }
     continue;
    }
@@ -1319,7 +1337,12 @@ const WorldMap = (() => {
     m.flip = target.x < m.x;
     if (m.boss || m.elite) {
      m.bossCD -= dt;
-     if (m.bossCD <= 0 && distToTarget < (m.boss ? 170 : 125)) { m.warning = 1.15; m.bossCD = m.boss ? 7.2 : 8.5; continue; }
+     if (m.bossCD <= 0 && distToTarget < (m.boss ? 170 : 125)) {
+      m.warning = 1.15;
+      m.bossCD = m.boss ? 7.2 : 8.5;
+      CombatVFX.leapSlam(m, 1.15, m.boss ? 62 : 46, { dir: target.x >= m.x ? 1 : -1, element: m.c?.element || 'earth' });
+      continue;
+     }
     }
     if (distToTarget > 62) {
      const sp = m.speed * (m.slow > 0 ? 0.5 : 1) * dt;
@@ -1329,6 +1352,7 @@ const WorldMap = (() => {
      else if (!isInSafeCamp(nx, m.y) && walkable(nx, m.y, false)) { m.x = nx; m.moving = true; }
      else if (!isInSafeCamp(m.x, ny) && walkable(m.x, ny, false)) { m.y = ny; m.moving = true; }
     } else if (m.attackCD <= 0) {
+     CombatVFX.swing(m, 'melee', target.x >= m.x ? 1 : -1);
      hurtSquad(target, m.atk, m);
      m.attackCD = m.boss ? 1.55 : m.elite ? 1.38 : 1.32;
      m.anim = 0.4;
@@ -1616,15 +1640,18 @@ const WorldMap = (() => {
  }
 
  function drawMonster(m, time) {
+  const pose = CombatVFX.pose ? CombatVFX.pose(m) : null;
+  const zAlt = pose?.z || 0;
   if (m.hp <= 0) {
    const opacity = Math.max(0, 1 - (wildClock - m.deadAt) / 0.7);
    if (opacity <= 0) return;
-   drawSprite(m.id, 1, m.x, m.y, m.boss ? 120 : 90, m.flip, opacity);
+   drawSprite(m.id, 1, m.x, m.y, m.boss ? 120 : 90, m.flip, opacity, pose);
    return;
   }
   const size = m.boss ? 132 : m.elite ? 106 : 86;
-  ctx.fillStyle = '#120d0a55';
-  ctx.beginPath(); ctx.ellipse(m.x, m.y + 4, size * 0.24, size * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+  const shadowScale = Math.max(0.4, 1 - zAlt / 155);
+  ctx.fillStyle = `rgba(18, 13, 10, ${(0.34 * shadowScale).toFixed(2)})`;
+  ctx.beginPath(); ctx.ellipse(m.x + (pose?.ox || 0) * 0.4, m.y + 4, size * 0.24 * shadowScale, size * 0.08 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
   if (focusTarget === m) {
    ctx.strokeStyle = '#e06c4f';
    ctx.lineWidth = 2.5;
@@ -1639,13 +1666,14 @@ const WorldMap = (() => {
   }
   if (m.freeze > 0) {
    ctx.fillStyle = (EL[m.vfxStatusElement || 'ice']?.color || '#b6e6ff') + '55';
-   ctx.beginPath(); ctx.ellipse(m.x, m.y - 20, 34, 28, 0, 0, Math.PI * 2); ctx.fill();
+   ctx.beginPath(); ctx.ellipse(m.x + (pose?.ox || 0), m.y - 20 - zAlt, 34, 28, 0, 0, Math.PI * 2); ctx.fill();
   }
-  const frame = m.anim > 0 ? (m.anim > 0.2 ? 4 : 5) : m.moving ? 2 + Math.floor(time * 8) % 2 : Math.floor(time * 2) % 2;
-  drawSprite(m.id, frame, m.x, m.y - (m.moving ? Math.abs(Math.sin(time * 18)) * 2 : 0), size, m.flip);
-  CombatVFX.entity(m, size);
+  const frame = pose?.frame != null ? pose.frame : m.anim > 0 ? (m.anim > 0.2 ? 4 : 5) : m.moving ? 2 + Math.floor(time * 8) % 2 : Math.floor(time * 2) % 2;
+  const walkBob = (m.moving && zAlt <= 0.5) ? Math.abs(Math.sin(time * 18)) * 2 : 0;
+  drawSprite(m.id, frame, m.x, m.y - walkBob, size, m.flip, 1, pose);
+  CombatVFX.entity(m, size, pose);
 
-  const y = m.y - size * 0.85;
+  const y = m.y - size * 0.85 - zAlt;
   ctx.fillStyle = '#18120ed0';
   rounded(m.x - 28, y, 56, 5, 2); ctx.fill();
   ctx.fillStyle = m.boss ? '#df8a3c' : m.elite ? '#c95c48' : '#b85042';
@@ -2455,80 +2483,142 @@ const WorldMap = (() => {
   ctx.setLineDash([]);
   ctx.restore();
 
-  // Persistent skill hazards on ground (zones, spinning vortices, delayed meteor reticles)
+  // Persistent skill hazards on ground (zones, spinning vortices, sanctuary runes, whirlwind blades, meteor reticles)
   for (const h of hazards) {
    ctx.save();
-   if (h.kind === 'zone' || h.kind === 'vortex') {
+   if (h.kind === 'zone') {
     const fade = Math.min(1, h.life / 0.6);
-    ctx.globalAlpha = 0.85 * fade;
-    ctx.fillStyle = h.color + '2c';
-    ctx.strokeStyle = h.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    // Animated inner rings / vortex swirl arms
-    ctx.lineWidth = 2.4;
-    if (h.kind === 'vortex') {
-     for (let arm = 0; arm < 3; arm++) {
-      const a0 = time * 5.2 + arm * (Math.PI * 2 / 3);
-      ctx.beginPath();
-      ctx.ellipse(h.x, h.y - 6, h.radius * (0.35 + arm * 0.22), h.radius * 0.54 * (0.35 + arm * 0.22), 0, a0, a0 + 1.9);
-      ctx.stroke();
-     }
-    } else {
-     const pulse = 0.45 + 0.4 * ((time * 1.8) % 1);
+    ctx.globalAlpha = 0.9 * fade;
+    // Scorched ink ground crater + glowing ember rim
+    ctx.fillStyle = '#1b0f0a70';
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 4, h.radius * 1.03, h.radius * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = h.color + '30';
+    ctx.strokeStyle = '#140c08'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = h.color; ctx.lineWidth = 2.6; ctx.stroke();
+    // Pulsing magma inner wave
+    const pulse = 0.35 + 0.55 * ((time * 1.6) % 1);
+    ctx.strokeStyle = '#ffd278'; ctx.lineWidth = 2; ctx.globalAlpha = 0.6 * (1 - (time * 1.6) % 1) * fade;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius * pulse, h.radius * 0.54 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+    // Dancing hand-drawn flame tongues inside the fire zone
+    ctx.globalAlpha = 0.92 * fade;
+    for (let i = 0; i < 7; i++) {
+     const ang = i * 2.399 + Math.sin(time * 2 + i) * 0.12;
+     const dist = (i === 0 ? 0.12 : 0.42 + (i % 3) * 0.18) * h.radius;
+     const fx = h.x + Math.cos(ang) * dist;
+     const fy = h.y - 6 + Math.sin(ang) * dist * 0.5;
+     const fh = (22 + Math.sin(time * 11 + i * 1.9) * 8) * fade;
+     const lean = Math.sin(time * 9 + i) * 5;
+     ctx.fillStyle = i % 2 ? '#f0822a' : '#d64e1e';
+     ctx.strokeStyle = '#140c08'; ctx.lineWidth = 1.8;
      ctx.beginPath();
-     ctx.ellipse(h.x, h.y - 6, h.radius * pulse, h.radius * 0.54 * pulse, 0, 0, Math.PI * 2);
-     ctx.stroke();
+     ctx.moveTo(fx - 8, fy);
+     ctx.quadraticCurveTo(fx - 10 + lean * 0.4, fy - fh * 0.55, fx + lean, fy - fh);
+     ctx.quadraticCurveTo(fx + 10 + lean * 0.4, fy - fh * 0.45, fx + 8, fy);
+     ctx.closePath(); ctx.fill(); ctx.stroke();
+     ctx.fillStyle = '#ffe585';
+     ctx.beginPath();
+     ctx.moveTo(fx - 4, fy - 1);
+     ctx.quadraticCurveTo(fx + lean * 0.3, fy - fh * 0.55, fx + 4, fy - 1);
+     ctx.closePath(); ctx.fill();
+    }
+   } else if (h.kind === 'vortex') {
+    const fade = Math.min(1, h.life / 0.55);
+    ctx.globalAlpha = 0.92 * fade;
+    // Deep abyssal ink center + outer suction ring
+    const g = ctx.createRadialGradient(h.x, h.y - 6, 4, h.x, h.y - 6, h.radius);
+    g.addColorStop(0, '#100818dd');
+    g.addColorStop(0.45, h.color + '44');
+    g.addColorStop(1, h.color + '00');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2); ctx.fill();
+    // 4 bold tapered spiral arms pulling inward
+    for (let arm = 0; arm < 4; arm++) {
+     const a0 = time * 6.5 + arm * (Math.PI / 2);
+     const rr = h.radius * (0.34 + (arm % 3) * 0.24);
+     ctx.strokeStyle = '#140d18'; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+     ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, rr, rr * 0.54, 0, a0, a0 + 1.65); ctx.stroke();
+     ctx.strokeStyle = arm % 2 ? '#f0d8ff' : h.color; ctx.lineWidth = 3.2;
+     ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, rr, rr * 0.54, 0, a0, a0 + 1.65); ctx.stroke();
+    }
+    // Orbiting sucked debris shards
+    for (let i = 0; i < 6; i++) {
+     const p = ((time * 1.4 + i * 0.17) % 1);
+     const ang = time * 5.8 + i * 1.05;
+     const dist = h.radius * (1 - p * 0.82);
+     const sx = h.x + Math.cos(ang) * dist, sy = h.y - 6 + Math.sin(ang) * dist * 0.54;
+     ctx.fillStyle = i % 2 ? '#fff0ff' : h.color;
+     ctx.beginPath(); ctx.arc(sx, sy, 3.2 * (1 - p * 0.5), 0, Math.PI * 2); ctx.fill();
     }
    } else if (h.kind === 'sanctuary') {
     const fade = Math.min(1, h.life / 0.65);
     const tint = h.skill?.atkBonus ? '#f2ba66' : h.element === 'ice' ? '#8fd4eb' : '#85e08a';
-    ctx.globalAlpha = 0.86 * fade;
-    ctx.fillStyle = tint + '26';
-    ctx.strokeStyle = tint;
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.setLineDash([12, 8]);
-    ctx.lineDashOffset = -time * 32;
-    ctx.strokeStyle = '#fff5cc';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.ellipse(h.x, h.y - 6, h.radius * 0.78, h.radius * 0.42, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.globalAlpha = 0.88 * fade;
+    ctx.fillStyle = tint + '22';
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = tint; ctx.lineWidth = 2.8; ctx.stroke();
+    // Rotating inner arcane rune ring + 6 cardinal sigils
+    ctx.setLineDash([12, 8]); ctx.lineDashOffset = -time * 36;
+    ctx.strokeStyle = '#fff5cc'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius * 0.76, h.radius * 0.41, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
+    // Rising healing/buff motes inside the sanctuary
+    for (let i = 0; i < 6; i++) {
+     const p = (time * 0.9 + i * 0.17) % 1;
+     const ang = i * 1.05 + time * 0.8;
+     const mx = h.x + Math.cos(ang) * h.radius * 0.58;
+     const my = h.y - 8 + Math.sin(ang) * h.radius * 0.28 - p * 44;
+     ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9 * fade;
+     ctx.fillStyle = '#fff7d4';
+     if (h.skill?.atkBonus) {
+      // Rising upward buff chevron ▲
+      ctx.beginPath(); ctx.moveTo(mx, my - 6); ctx.lineTo(mx + 5, my + 2); ctx.lineTo(mx - 5, my + 2); ctx.closePath(); ctx.fill();
+     } else {
+      // Rising healing cross +
+      ctx.fillRect(mx - 1.6, my - 5, 3.2, 10);
+      ctx.fillRect(mx - 5, my - 1.6, 10, 3.2);
+     }
+    }
    } else if (h.kind === 'whirlwind') {
     const fade = Math.min(1, h.life / 0.35);
-    ctx.globalAlpha = 0.9 * fade;
-    for (let arm = 0; arm < 3; arm++) {
-     const a0 = time * 11 + arm * (Math.PI * 2 / 3);
-     ctx.strokeStyle = arm === 0 ? '#fff3c4' : h.color;
-     ctx.lineWidth = 6 - arm * 1.1;
+    ctx.globalAlpha = 0.95 * fade;
+    // Bold DST-ink double tapered spinning crescent blades!
+    for (let arm = 0; arm < 2; arm++) {
+     const a0 = time * 13.5 + arm * Math.PI;
+     const rx = h.radius * (0.96 - arm * 0.08), ry = rx * 0.52;
+     ctx.save();
+     ctx.translate(h.x, h.y - 18);
+     ctx.scale(1, 0.54);
+     ctx.fillStyle = h.color + 'cc';
+     ctx.strokeStyle = '#140d0a';
+     ctx.lineWidth = 4;
+     ctx.beginPath();
+     ctx.arc(0, 0, rx, a0, a0 + 1.95);
+     ctx.arc(0, 0, rx * 0.72, a0 + 1.95, a0, true);
+     ctx.closePath();
+     ctx.fill(); ctx.stroke();
+     // Hot white-gold leading blade edge
+     ctx.strokeStyle = '#fff6cf';
+     ctx.lineWidth = 4.2;
      ctx.lineCap = 'round';
      ctx.beginPath();
-     ctx.ellipse(h.x, h.y - 16, h.radius * (0.92 - arm * 0.14), h.radius * 0.52 * (0.92 - arm * 0.14), 0, a0, a0 + 1.45);
+     ctx.arc(0, 0, rx * 0.96, a0 + 0.55, a0 + 1.9);
      ctx.stroke();
+     ctx.restore();
     }
    } else if (h.kind === 'meteor') {
     const prog = 1 - Math.max(0, h.life / h.max);
     ctx.fillStyle = h.color + '26';
-    ctx.strokeStyle = h.color;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#140c08'; ctx.lineWidth = 5;
     ctx.setLineDash([10, 6]);
-    ctx.beginPath();
-    ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, h.radius, h.radius * 0.54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = h.color; ctx.lineWidth = 2.8; ctx.stroke();
     ctx.setLineDash([]);
-    // Shrinking inner impact ring
-    ctx.strokeStyle = '#fff2c4';
-    ctx.lineWidth = 3;
+    // Shrinking bright impact lock-on ring
+    ctx.strokeStyle = '#fff2c4'; ctx.lineWidth = 3.2;
     const ir = Math.max(10, h.radius * (1 - prog));
-    ctx.beginPath();
-    ctx.ellipse(h.x, h.y - 6, ir, ir * 0.54, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(h.x, h.y - 6, ir, ir * 0.54, 0, 0, Math.PI * 2); ctx.stroke();
    }
    ctx.restore();
   }
@@ -2538,24 +2628,40 @@ const WorldMap = (() => {
    if (a.hp <= 0) continue;
    if (a.taunt > 0) {
     ctx.save();
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(a.x, a.y - 4, 48, 24, 0, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = '#8fd0ea';
-    ctx.fillStyle = 'rgba(126, 188, 214, 0.16)';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
-    ctx.lineDashOffset = -time * 28;
-    ctx.beginPath();
-    ctx.ellipse(a.x, a.y - 4, 46, 23, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(126, 188, 214, 0.2)';
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash([10, 5]); ctx.lineDashOffset = -time * 32;
+    ctx.beginPath(); ctx.ellipse(a.x, a.y - 4, 48, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    // Orbiting thorn spikes pointing outward around Tank
+    for (let i = 0; i < 4; i++) {
+     const ang = time * 2.6 + i * (Math.PI / 2);
+     const sx = a.x + Math.cos(ang) * 48, sy = a.y - 4 + Math.sin(ang) * 24;
+     ctx.fillStyle = '#d4f2ff'; ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 1.6;
+     ctx.beginPath();
+     ctx.moveTo(sx + Math.cos(ang) * 9, sy + Math.sin(ang) * 5);
+     ctx.lineTo(sx - Math.sin(ang) * 4, sy + Math.cos(ang) * 2.5);
+     ctx.lineTo(sx + Math.sin(ang) * 4, sy - Math.cos(ang) * 2.5);
+     ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
    }
    if (a.atkBuffTime > 0) {
     ctx.save();
-    ctx.strokeStyle = '#ffaa4d';
-    ctx.lineWidth = 2.6;
     const p = 32 + Math.sin(time * 9) * 3;
-    ctx.beginPath();
-    ctx.ellipse(a.x, a.y - 4, p, p * 0.48, 0, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeStyle = '#ffaa4d'; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.ellipse(a.x, a.y - 4, p, p * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+    // Rising golden attack-buff chevrons ▲
+    for (let i = 0; i < 3; i++) {
+     const u = (time * 1.4 + i * 0.33) % 1;
+     const cx = a.x + (i - 1) * 18, cy = a.y - 16 - u * 44;
+     ctx.globalAlpha = Math.sin(u * Math.PI) * 0.9;
+     ctx.fillStyle = '#ffd978'; ctx.strokeStyle = '#18100a'; ctx.lineWidth = 1.4;
+     ctx.beginPath(); ctx.moveTo(cx, cy - 6); ctx.lineTo(cx + 5, cy + 2); ctx.lineTo(cx - 5, cy + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
     ctx.restore();
    }
   }
@@ -2578,15 +2684,17 @@ const WorldMap = (() => {
  }
 
  function drawPostEntityOverlay(time = 0) {
-  // Falling meteor comet orb right before detonation
+  // Falling meteor comet orb right before detonation (ranged casters only; melee casters leap-slam themselves!)
   for (const h of hazards) {
-   if (h.kind !== 'meteor') continue;
+   if (h.kind !== 'meteor' || (h.caster && h.caster.basicRange <= 120)) continue;
    const prog = 1 - Math.max(0, h.life / h.max);
    const cx = h.x - (1 - prog) * 75;
    const cy = h.y - 12 - (1 - prog) * 320;
    ctx.save();
-   ctx.strokeStyle = h.color; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.globalAlpha = 0.7;
-   ctx.beginPath(); ctx.moveTo(cx - 24, cy - 65); ctx.lineTo(cx, cy); ctx.stroke();
+   ctx.strokeStyle = h.color; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.globalAlpha = 0.72;
+   ctx.beginPath(); ctx.moveTo(cx - 28, cy - 75); ctx.lineTo(cx, cy); ctx.stroke();
+   ctx.strokeStyle = '#fff0b2'; ctx.lineWidth = 4;
+   ctx.beginPath(); ctx.moveTo(cx - 18, cy - 48); ctx.lineTo(cx, cy); ctx.stroke();
    ctx.globalAlpha = 1;
    ctx.fillStyle = h.color; ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 3;
    ctx.beginPath(); ctx.arc(cx, cy, 18 + prog * 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -2598,42 +2706,130 @@ const WorldMap = (() => {
   // Distinct skill beams, dash afterimages, chain lightning, and barrage sky strikes
   for (const b of beams) {
    const alpha = Math.max(0, b.life / b.max);
+   const u = 1 - alpha;
    ctx.save();
    ctx.globalAlpha = alpha;
    ctx.lineCap = 'round';
    ctx.lineJoin = 'round';
    if (b.kind === 'dash') {
+    const dx = b.x2 - b.x1, dy = b.y2 - b.y1, ang = Math.atan2(dy, dx), dir = dx < 0 ? -1 : 1;
+    // 4 staggered crouching ghost afterimages
     if (b.id) {
-     drawSprite(b.id, 4, b.x1, b.y1 + 22, 80, b.flip, alpha * 0.45);
-     drawSprite(b.id, 5, (b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2 + 22, 80, b.flip, alpha * 0.65);
+     for (let g = 0; g < 4; g++) {
+      const f = g / 4;
+      const gx = b.x1 + dx * f, gy = b.y1 + dy * f + 22;
+      drawSprite(b.id, g < 2 ? 4 : 5, gx, gy, 82, b.flip, alpha * (0.2 + f * 0.45), { sx: 1.24, sy: 0.78, rot: 0.22 * dir });
+     }
     }
-    ctx.strokeStyle = b.color; ctx.lineWidth = 14 * alpha + 3;
+    // Tapered speed ribbon + 4 sharp wind streaks
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 18 * alpha + 3;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.strokeStyle = '#fff6d6'; ctx.lineWidth = 4 * alpha + 1;
+    ctx.strokeStyle = b.color; ctx.lineWidth = 13 * alpha + 2;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    ctx.strokeStyle = '#fff7d6'; ctx.lineWidth = 4.5 * alpha + 1;
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    for (let s = -2; s <= 2; s++) {
+     if (s === 0) continue;
+     const off = s * 10;
+     ctx.strokeStyle = s % 2 ? '#fff4cc' : b.color;
+     ctx.lineWidth = 2.2 * alpha;
+     ctx.beginPath();
+     ctx.moveTo(b.x1 + nx * off + dx * 0.12, b.y1 + ny * off + dy * 0.12);
+     ctx.lineTo(b.x2 + nx * off * 0.5, b.y2 + ny * off * 0.5);
+     ctx.stroke();
+    }
    } else if (b.kind === 'pierce') {
-    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 13 * alpha + 3;
+    const dx = b.x2 - b.x1, dy = b.y2 - b.y1, ang = Math.atan2(dy, dx), len = Math.hypot(dx, dy) || 1;
+    // Muzzle shock-ring perpendicular to launch point
+    ctx.save();
+    ctx.translate(b.x1 + Math.cos(ang) * 24, b.y1 + Math.sin(ang) * 24);
+    ctx.rotate(ang);
+    ctx.strokeStyle = '#fff5cf'; ctx.lineWidth = 2.8 * alpha;
+    ctx.beginPath(); ctx.ellipse(0, 0, 5 + u * 10, 16 + u * 14, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    // Bold-ink lance beam + bright core + kinetic chevron rings
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 14 * alpha + 3;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.strokeStyle = b.color; ctx.lineWidth = 9 * alpha + 2;
+    ctx.strokeStyle = b.color; ctx.lineWidth = 9.5 * alpha + 2;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * alpha + 1;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2 * alpha + 1;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    // Sharp glowing spearhead / arrowhead tip
+    ctx.save();
+    ctx.translate(b.x2, b.y2); ctx.rotate(ang);
+    ctx.fillStyle = '#fff7d6'; ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-5, 0); ctx.lineTo(-10, 8); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Kinetic wind chevrons along the beam
+    ctx.strokeStyle = '#fff5cf'; ctx.lineWidth = 2.2 * alpha;
+    for (let k = 1; k <= 3; k++) {
+     const cx = -len * (k * 0.24);
+     ctx.beginPath(); ctx.moveTo(cx - 8, -11); ctx.lineTo(cx + 6, 0); ctx.lineTo(cx - 8, 11); ctx.stroke();
+    }
+    ctx.restore();
    } else if (b.kind === 'chain') {
-    const mx = (b.x1 + b.x2) / 2 + (b.y2 - b.y1) * 0.16;
-    const my = (b.y1 + b.y2) / 2 - (b.x2 - b.x1) * 0.16;
-    ctx.strokeStyle = b.color; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(mx, my); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(mx, my); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    // 7-segment jagged crackling lightning arc + micro fork!
+    const dx = b.x2 - b.x1, dy = b.y2 - b.y1, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+     const f = i / 6;
+     const j = (i > 0 && i < 6) ? Math.sin(i * 11.3 + Math.floor(time * 28)) * 18 : 0;
+     pts.push([b.x1 + dx * f + nx * j, b.y1 + dy * f + ny * j]);
+    }
+    for (const [w, col] of [[10 * alpha + 2, '#140e0a'], [6 * alpha + 1.5, b.color], [2.4 * alpha + 0.8, '#fffce0']]) {
+     ctx.strokeStyle = col; ctx.lineWidth = w;
+     ctx.beginPath(); pts.forEach(([x, y], idx) => idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    }
+    // Branching mini fork from midpoint
+    const [mx, my] = pts[3];
+    ctx.strokeStyle = '#fffce0'; ctx.lineWidth = 2 * alpha;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + nx * 22 + dx * 0.12, my + ny * 22 + dy * 0.12); ctx.stroke();
    } else if (b.kind === 'snare') {
-    ctx.strokeStyle = b.color; ctx.lineWidth = 3.5; ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    ctx.strokeStyle = b.color; ctx.lineWidth = 3.2; ctx.setLineDash([7, 4]);
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
     ctx.setLineDash([]);
+   } else if (b.kind === 'barrage') {
+    // 3 angled feathered arrows OR crackling sky thunderbolt!
+    const isBolt = b.color === EL.lightning.color;
+    if (isBolt) {
+     const dx = b.x2 - b.x1, dy = b.y2 - b.y1;
+     const pts = [];
+     for (let i = 0; i <= 5; i++) {
+      const f = i / 5;
+      const j = (i > 0 && i < 5) ? (i % 2 ? 14 : -14) : 0;
+      pts.push([b.x1 + dx * f + j, b.y1 + dy * f]);
+     }
+     for (const [w, col] of [[13 * alpha + 2, '#140e0a'], [8 * alpha + 2, b.color], [3 * alpha + 1, '#fffee0']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w;
+      ctx.beginPath(); pts.forEach(([x, y], idx) => idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+     }
+    } else {
+     // Triple-arrow sky volley
+     for (let k = -1; k <= 1; k++) {
+      const ox = k * 14, oy = Math.abs(k) * -10;
+      const ax1 = b.x1 + ox, ay1 = b.y1 + oy, ax2 = b.x2 + ox, ay2 = b.y2 + oy;
+      const ang = Math.atan2(ay2 - ay1, ax2 - ax1);
+      ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 6 * alpha + 1.5;
+      ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2); ctx.stroke();
+      ctx.strokeStyle = b.color; ctx.lineWidth = 3.5 * alpha + 1;
+      ctx.beginPath(); ctx.moveTo(ax1, ay1); ctx.lineTo(ax2, ay2); ctx.stroke();
+      ctx.save(); ctx.translate(ax2, ay2); ctx.rotate(ang);
+      ctx.fillStyle = '#fff5cf'; ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -4); ctx.lineTo(-5, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+     }
+    }
    } else {
-    // Barrage sky-bolt or meteor impact trail
-    ctx.strokeStyle = b.color; ctx.lineWidth = b.kind === 'meteorHit' ? 16 * alpha : 9 * alpha + 2;
+    // Meteor impact sky pillar
+    ctx.strokeStyle = '#140e0a'; ctx.lineWidth = 22 * alpha + 3;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-    ctx.strokeStyle = '#fff9de'; ctx.lineWidth = 3.5 * alpha + 1;
+    ctx.strokeStyle = b.color; ctx.lineWidth = 16 * alpha + 2;
+    ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+    ctx.strokeStyle = '#fff9de'; ctx.lineWidth = 5 * alpha + 1;
     ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
    }
    ctx.restore();
